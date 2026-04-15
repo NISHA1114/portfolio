@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin — Add Project</title>
+    <style>
+      * { margin:0; padding:0; box-sizing:border-box; }
+      body { font-family:"Segoe UI",sans-serif; background:#0d0d0d; color:#e2e8f0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:2rem; }
+      .card { background:#1a1a2e; border:1px solid #2d3748; border-radius:12px; padding:2rem; width:100%; max-width:560px; }
+      h2 { color:#6c63ff; margin-bottom:1.5rem; font-size:1.5rem; }
+      label { display:block; margin-bottom:0.3rem; color:#94a3b8; font-size:0.9rem; }
+      input, textarea { width:100%; padding:0.7rem 1rem; background:#0d0d0d; border:1px solid #2d3748; border-radius:8px; color:#e2e8f0; font-size:0.95rem; margin-bottom:1rem; }
+      input:focus, textarea:focus { outline:none; border-color:#6c63ff; }
+      textarea { resize:vertical; min-height:100px; }
+      button { width:100%; padding:0.85rem; background:#6c63ff; color:#fff; border:none; border-radius:8px; font-size:1rem; font-weight:600; cursor:pointer; }
+      button:hover { background:#574fd6; }
+      #msg { margin-top:1rem; text-align:center; font-size:0.9rem; }
+      .success { color:#4ade80; }
+      .error { color:#f87171; }
+      a.back { display:inline-block; margin-bottom:1rem; color:#94a3b8; font-size:0.85rem; text-decoration:none; }
+      a.back:hover { color:#6c63ff; }
+    </style>
+  </head>
+  <body>
+    <div class="card">
+      <a class="back" href="/">← Back to Portfolio</a>
+      <h2>Add New Project</h2>
+      <label>Title *</label>
+      <input id="title" type="text" placeholder="My Awesome Project" />
+      <label>Description *</label>
+      <textarea id="description" placeholder="What does this project do?"></textarea>
+      <label>Tech Stack (comma separated)</label>
+      <input id="techStack" type="text" placeholder="Node.js, Express, MongoDB" />
+      <label>GitHub URL</label>
+      <input id="githubLink" type="url" placeholder="https://github.com/..." />
+      <label>Live Demo URL</label>
+      <input id="liveLink" type="url" placeholder="https://myapp.com" />
+      <label>Image URL</label>
+      <input id="imageUrl" type="url" placeholder="https://i.imgur.com/..." />
+      <button onclick="addProject()">Add Project</button>
+      <p id="msg"></p>
+    </div>
+    <script>
+      async function addProject() {
+        const title = document.getElementById("title").value.trim();
+        const description = document.getElementById("description").value.trim();
+        const techStack = document.getElementById("techStack").value.split(",").map(t => t.trim()).filter(Boolean);
+        const githubLink = document.getElementById("githubLink").value.trim();
+        const liveLink = document.getElementById("liveLink").value.trim();
+        const imageUrl = document.getElementById("imageUrl").value.trim();
+        const msg = document.getElementById("msg");
+
+        if (!title || !description) {
+          msg.textContent = "Title and description are required.";
+          msg.className = "error";
+          return;
+        }
+
+        try {
+          const res = await fetch("http://localhost:5000/api/projects", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ title, description, techStack, githubLink, liveLink, imageUrl }),
+          });
+          const json = await res.json();
+          if (json.success) {
+            msg.textContent = "Project added successfully!";
+            msg.className = "success";
+            document.getElementById("title").value = "";
+            document.getElementById("description").value = "";
+            document.getElementById("techStack").value = "";
+            document.getElementById("githubLink").value = "";
+            document.getElementById("liveLink").value = "";
+            document.getElementById("imageUrl").value = "";
+          } else {
+            msg.textContent = "Error: " + json.message;
+            msg.className = "error";
+          }
+        } catch (e) {
+          msg.textContent = "Server error. Make sure the backend is running.";
+          msg.className = "error";
+        }
+      }
+    </script>
+  </body>
+</html>
